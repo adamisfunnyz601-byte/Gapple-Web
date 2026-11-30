@@ -4,7 +4,9 @@
 
 	<meta charset="utf-8">
 
-	<title>gapple</title>
+	<title>Gapple — Rhythm Game</title>
+	<meta name="description" content="Play Gapple, a browser-based rhythm game.">
+	<meta name="color-scheme" content="dark">
 
 	<meta id="viewport" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 	<meta name="mobile-web-app-capable" content="yes">
@@ -15,6 +17,8 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="preload" as="image" href="./ui/golden-apple-tap.png">
     <link rel="preload" as="image" href="./ui/start-background.png">
+    <!-- Warm the engine cache while the start screen is visible; execution still waits for the player. -->
+    <link rel="prefetch" href="./Funkin.js" as="script">
 
 	
 	<link rel="shortcut icon" type="image/png" href="./favicon.png">
@@ -119,6 +123,36 @@
             #touch-controls button::before, #touch-tools button::before, #start-screen button::before { animation:none; }
         }
         @media (orientation:portrait) { #touch-actions { top:46px; } #touch-tools button { font-size:10px; } }
+
+        /* Mobile strum hit targets: visible lane boxes, without changing their engine-set geometry. */
+        #touch-lanes.strum-buttons button {
+            box-sizing:border-box;
+            border:2px solid rgba(255,255,255,.72)!important;
+            border-radius:10px!important;
+            background:rgba(8,18,28,.22)!important;
+            opacity:.62!important;
+            box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 10px rgba(130,220,255,.12)!important;
+            transition:background .08s ease,border-color .08s ease,opacity .08s ease;
+        }
+        #touch-lanes.strum-buttons button:active,
+        #touch-lanes.strum-buttons button.pressed {
+            opacity:.95!important;
+            background:rgba(255,255,255,.22)!important;
+            border-color:#fff!important;
+            box-shadow:inset 0 0 18px rgba(255,255,255,.2),0 0 14px rgba(255,255,255,.28)!important;
+        }
+        @media (max-width:700px), (max-height:500px) {
+            #start-screen { padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
+            #start-panel { width:min(100%,560px);gap:10px;padding:14px;border:1px solid #8affaa55;border-radius:16px;background:linear-gradient(145deg,#102719f2,#090d12f2);box-shadow:0 12px 44px #000a, inset 0 1px #ffffff18;backdrop-filter:blur(12px); }
+            #start-screen button { min-height:48px;min-width:150px;border-radius:12px; }
+            #touch-tools button,#touch-actions button { min-height:42px;padding:8px 12px;border-radius:12px; }
+            #touch-controls #touch-pause { width:54px;height:54px;min-width:54px;min-height:54px; }
+            #touch-lanes.strum-buttons button { border-width:2px!important;border-radius:8px!important; }
+        }
+        @media (prefers-reduced-motion:reduce) {
+            #touch-lanes.strum-buttons button { transition:none; }
+        }
+
 		@font-face {
 			font-family: 'Comic Sans MS';
 			src: url('assets/fonts/comic_normal.eot?#iefix') format('embedded-opentype'),
