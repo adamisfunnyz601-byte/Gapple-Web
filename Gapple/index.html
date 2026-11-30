@@ -153,6 +153,20 @@
             #touch-lanes.strum-buttons button { transition:none; }
         }
 
+        html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+        body { overscroll-behavior:none; }
+        #game-shell, #content { contain:layout paint; }
+        #content canvas { display:block; max-width:100%; }
+        @media (max-width:700px) {
+            #start-screen { background-color:#180000; background-size:cover; }
+            #start-panel { backdrop-filter:blur(10px); }
+            #touch-lanes.strum-buttons button { opacity:.78!important; }
+        }
+        @media (hover:none) and (pointer:coarse) {
+            #touch-controls button, #touch-tools button { -webkit-tap-highlight-color:transparent; }
+        }
+
+
 		@font-face {
 			font-family: 'Comic Sans MS';
 			src: url('assets/fonts/comic_normal.eot?#iefix') format('embedded-opentype'),
@@ -409,6 +423,15 @@
         });
         syncViewport();
         updateFullscreenControls();
+
+
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(error => {
+                    console.warn('Offline cache unavailable:', error);
+                });
+            }, { once: true });
+        }
 
         const potatoMode = document.getElementById('potato-mode');
         const startButton = document.getElementById('start-game');
