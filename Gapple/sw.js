@@ -35,27 +35,18 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    const network = fetch(request).then(async response => {
-      if (response && response.ok && response.type === 'basic') {
-        const length = Number(response.headers.get('content-length') || 0);
-        const type = response.headers.get('content-type') || '';
-        const eligible = !length || length <= MAX_CACHEABLE_BYTES;
-        if (eligible && !type.includes('text/html') || (eligible && request.mode === 'navigate')) {
-          await cache.put(request, response.clone());
-          await trimCache(cache);
-        }
-      }
-      return response;
-    }).catch(error => {
-      if (cached) return cached;
-      throw error;
-    });
+    if (cached) return cached;
 
-    // Use cached assets immediately, but refresh them in the background.
-    if (cached) {
-      event.waitUntil(network.catch(() => {}));
-      return cached;
+    const response = await fetch(request);
+    if (response && response.ok && response.type === 'basic') {
+      const length = Number(response.headers.get('content-length') || 0);
+      const type = response.headers.get('content-type') || '';
+      const eligible = !length || length <= MAX_CACHEABLE_BYTES;
+      if (eligible && (!type.includes('text/html') || request.mode === 'navigate')) {
+        await cache.put(request, response.clone());
+        await trimCache(cache);
+      }
     }
-    return network;
+    return response;
   })());
 });
