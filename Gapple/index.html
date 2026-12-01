@@ -124,23 +124,66 @@
         }
         @media (orientation:portrait) { #touch-actions { top:46px; } #touch-tools button { font-size:10px; } }
 
-        /* Mobile strum hit targets: visible lane boxes, without changing their engine-set geometry. */
+        /* Invisible hit areas only: no visible lane boxes or decorative borders. */
         #touch-lanes.strum-buttons button {
-            box-sizing:border-box;
-            border:2px solid rgba(255,255,255,.72)!important;
-            border-radius:10px!important;
-            background:rgba(8,18,28,.22)!important;
-            opacity:.62!important;
-            box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 10px rgba(130,220,255,.12)!important;
-            transition:background .08s ease,border-color .08s ease,opacity .08s ease;
+            box-sizing:border-box!important;
+            border:0!important;
+            border-radius:0!important;
+            background:transparent!important;
+            opacity:0!important;
+            box-shadow:none!important;
+            outline:0!important;
+            transition:none!important;
+            -webkit-tap-highlight-color:transparent;
         }
         #touch-lanes.strum-buttons button:active,
         #touch-lanes.strum-buttons button.pressed {
-            opacity:.95!important;
-            background:rgba(255,255,255,.22)!important;
-            border-color:#fff!important;
-            box-shadow:inset 0 0 18px rgba(255,255,255,.2),0 0 14px rgba(255,255,255,.28)!important;
+            border:0!important;
+            background:transparent!important;
+            opacity:0!important;
+            box-shadow:none!important;
         }
+        #keyboard-toggle { min-width:112px; }
+        #mobile-keyboard[hidden] { display:none; }
+        #mobile-keyboard {
+            position:absolute;
+            left:50%;
+            bottom:max(12px,env(safe-area-inset-bottom));
+            z-index:8;
+            width:min(94vw,440px);
+            transform:translateX(-50%);
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+            padding:10px;
+            border:1px solid #ffffff35;
+            border-radius:16px;
+            background:#07130fee;
+            box-shadow:0 8px 30px #0009;
+            pointer-events:auto;
+            touch-action:none;
+            user-select:none;
+            -webkit-user-select:none;
+        }
+        .mobile-keyboard-row { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+        .mobile-keyboard-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        #mobile-keyboard button {
+            min-width:0;
+            min-height:clamp(48px,9vh,68px);
+            padding:8px 4px;
+            border:1px solid #8dffad55;
+            border-radius:10px;
+            background:#123b25;
+            color:#f3fff5;
+            font:bold 22px system-ui;
+            touch-action:none;
+            -webkit-tap-highlight-color:transparent;
+        }
+        #mobile-keyboard button:active,#mobile-keyboard button.pressed {
+            background:#287b42;
+            border-color:#b8ffc5;
+        }
+        #mobile-keyboard .mobile-keyboard-actions button { font-size:14px; }
         @media (max-width:700px), (max-height:500px) {
             #start-screen { padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
             #start-panel { width:min(100%,560px);gap:10px;padding:14px;border:1px solid #8affaa55;border-radius:16px;background:linear-gradient(145deg,#102719f2,#090d12f2);box-shadow:0 12px 44px #000a, inset 0 1px #ffffff18;backdrop-filter:blur(12px); }
@@ -238,6 +281,7 @@
     <div id="game-frame-overlay">
     <div id="touch-tools">
         <button type="button" id="touch-toggle" role="switch" aria-label="Touch controls" aria-checked="false">TOUCH: OFF</button>
+        <button type="button" id="keyboard-toggle" aria-expanded="false" aria-controls="mobile-keyboard">KEYBOARD: OFF</button>
     </div>
     <nav id="touch-controls" aria-label="Game touch controls" hidden>
         <button type="button" id="touch-dodge" data-key="32" aria-label="Dodge pitchfork" hidden>DODGE</button>
@@ -255,6 +299,19 @@
             <button type="button" data-key="39" data-lane="3" aria-label="Right note" style="--lane:#df4263"></button>
         </div>
     </nav>
+    <div id="mobile-keyboard" aria-label="Mobile keyboard" hidden>
+        <div class="mobile-keyboard-row">
+            <button type="button" data-key="37" aria-label="Left arrow key">←</button>
+            <button type="button" data-key="40" aria-label="Down arrow key">↓</button>
+            <button type="button" data-key="38" aria-label="Up arrow key">↑</button>
+            <button type="button" data-key="39" aria-label="Right arrow key">→</button>
+        </div>
+        <div class="mobile-keyboard-row mobile-keyboard-actions">
+            <button type="button" data-key="32" aria-label="Space key">SPACE</button>
+            <button type="button" data-key="13" aria-label="Enter key">ENTER</button>
+            <button type="button" data-key="27" aria-label="Escape key">ESC</button>
+        </div>
+    </div>
     <div id="world-joystick" role="group" aria-label="Movement joystick" hidden><span id="world-joystick-thumb"></span></div>
     <p id="landscape-hint" role="status" hidden></p>
     </div>
@@ -337,7 +394,7 @@
         document.addEventListener('pointerdown', event => {
             if (event.pointerType === 'mouse' && event.button !== 0) return;
             const start = document.getElementById('start-screen');
-            if (!shell.contains(event.target) && !(start && start.contains(event.target))) return;
+            // Tap-spark animation is start-screen decoration; skip it during gameplay to avoid per-frame mobile overhead.\n            if (!(start && start.contains(event.target))) return;
             placeTapFeedback();
             if (heldApples.has(event.pointerId)) removeApple(heldApples.get(event.pointerId));
             while (visibleApples.size >= 24) removeApple(visibleApples.values().next().value);
@@ -476,7 +533,84 @@
                 startupStatus.textContent = error.message || 'Could not load the mod. Click to try again.';
             }
         }
-        function startKey(event) { if (event.key === "Enter") { event.preventDefault(); startGame(); } }
+
+        // Mobile keyboard: dispatch normal key events so the game receives the same
+        // controls as a physical keyboard. Pointer IDs allow simultaneous held keys.
+        const keyboardToggle = document.getElementById('keyboard-toggle');
+        const mobileKeyboard = document.getElementById('mobile-keyboard');
+        const touchToggle = document.getElementById('touch-toggle');
+        const touchControls = document.getElementById('touch-controls');
+        const activeVirtualKeys = new Map();
+        const keyCounts = new Map();
+        const keyNames = {13:'Enter',27:'Escape',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'};
+        function virtualKeyEvent(code, type) {
+            const key = keyNames[code] || '';
+            const event = new KeyboardEvent(type, {key, code:key === ' ' ? 'Space' : key, bubbles:true, cancelable:true});
+            for (const prop of ['keyCode','which']) {
+                try { Object.defineProperty(event, prop, {get:() => code}); } catch (_) {}
+            }
+            document.dispatchEvent(event);
+        }
+        function pressVirtualKey(pointerId, code) {
+            if (activeVirtualKeys.has(pointerId)) return;
+            activeVirtualKeys.set(pointerId, code);
+            const count = keyCounts.get(code) || 0;
+            keyCounts.set(code, count + 1);
+            if (!count) virtualKeyEvent(code, 'keydown');
+        }
+        function releaseVirtualKey(pointerId) {
+            if (!activeVirtualKeys.has(pointerId)) return;
+            const code = activeVirtualKeys.get(pointerId);
+            activeVirtualKeys.delete(pointerId);
+            const count = Math.max(0, (keyCounts.get(code) || 1) - 1);
+            if (count) keyCounts.set(code, count);
+            else { keyCounts.delete(code); virtualKeyEvent(code, 'keyup'); }
+        }
+        function releaseAllVirtualKeys() {
+            for (const pointerId of [...activeVirtualKeys.keys()]) releaseVirtualKey(pointerId);
+        }
+        function bindVirtualKeys(root) {
+            root.querySelectorAll('button[data-key]').forEach(button => {
+                button.addEventListener('pointerdown', event => {
+                    if (button.disabled) return;
+                    event.preventDefault();
+                    try { button.setPointerCapture(event.pointerId); } catch (_) {}
+                    button.classList.add('pressed');
+                    pressVirtualKey(event.pointerId, Number(button.dataset.key));
+                });
+                const release = event => {
+                    releaseVirtualKey(event.pointerId);
+                    button.classList.remove('pressed');
+                };
+                button.addEventListener('pointerup', release);
+                button.addEventListener('pointercancel', release);
+                button.addEventListener('lostpointercapture', release);
+                button.addEventListener('contextmenu', event => event.preventDefault());
+            });
+        }
+        bindVirtualKeys(touchControls);
+        bindVirtualKeys(mobileKeyboard);
+        keyboardToggle.addEventListener('click', () => {
+            const opening = mobileKeyboard.hidden;
+            mobileKeyboard.hidden = !opening;
+            keyboardToggle.textContent = opening ? 'KEYBOARD: ON' : 'KEYBOARD: OFF';
+            keyboardToggle.setAttribute('aria-expanded', String(opening));
+            if (opening) {
+                touchControls.hidden = false;
+                touchToggle.setAttribute('aria-checked', 'true');
+                touchToggle.textContent = 'TOUCH: ON';
+            } else releaseAllVirtualKeys();
+        });
+        touchToggle.addEventListener('click', () => {
+            const opening = touchControls.hidden;
+            touchControls.hidden = !opening;
+            touchToggle.setAttribute('aria-checked', String(opening));
+            touchToggle.textContent = opening ? 'TOUCH: ON' : 'TOUCH: OFF';
+            if (!opening) { mobileKeyboard.hidden = true; keyboardToggle.textContent = 'KEYBOARD: OFF'; keyboardToggle.setAttribute('aria-expanded','false'); releaseAllVirtualKeys(); }
+        });
+        window.addEventListener('blur', releaseAllVirtualKeys);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllVirtualKeys(); });
+\n        function startKey(event) { if (event.key === "Enter") { event.preventDefault(); startGame(); } }
         document.getElementById("start-game").addEventListener("click", startGame);
         window.addEventListener("keydown", startKey);
 	</script>
