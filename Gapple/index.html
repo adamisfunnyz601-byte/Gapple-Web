@@ -523,10 +523,10 @@
                             const response = await fetch('./Funkin.js', { cache: 'force-cache' });
                             if (!response.ok) throw new Error('Could not download the game engine.');
                             let source = await response.text();
-                            const ribbonBefore = 'var steps = Math.max(1,Math.ceil((to - from) / Math.min(8,8 / GoldenNoteGeometry.velocity(speed)))) | 0;\\n\\t\\tsteps = Math.min(steps,512) | 0;';
-                            const ribbonAfter = 'var steps = Math.max(1,Math.ceil((to - from) / Math.min(24,24 / GoldenNoteGeometry.velocity(speed)))) | 0;\\n\\t\\tsteps = Math.min(steps,128) | 0;';
-                            const hitboxBefore = 'var width = Math.max(72,Math.max(visualWidth * 1.8,frame.width * .24));\\n\\t\\tvar height = Math.max(80,Math.max(visualHeight * 2,frame.height * .30));';
-                            const hitboxAfter = 'var width = Math.max(44,visualWidth * 1.12);\\n\\t\\tvar height = Math.max(48,visualHeight * 1.12);';
+                            const ribbonBefore = 'var steps = Math.max(1,Math.ceil((to - from) / Math.min(8,8 / GoldenNoteGeometry.velocity(speed)))) | 0;\n\t\tsteps = Math.min(steps,512) | 0;';
+                            const ribbonAfter = 'var steps = Math.max(1,Math.ceil((to - from) / Math.min(24,24 / GoldenNoteGeometry.velocity(speed)))) | 0;\n\t\tsteps = Math.min(steps,128) | 0;';
+                            const hitboxBefore = 'var width = Math.max(72,Math.max(visualWidth * 1.8,frame.width * .24));\n\t\tvar height = Math.max(80,Math.max(visualHeight * 2,frame.height * .30));';
+                            const hitboxAfter = 'var width = Math.max(44,visualWidth * 1.12);\n\t\tvar height = Math.max(48,visualHeight * 1.12);';
                             if (!source.includes(ribbonBefore) || !source.includes(hitboxBefore)) {
                                 throw new Error('The game engine version did not match the expected patch.');
                             }
