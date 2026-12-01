@@ -30,11 +30,13 @@
 	<script>
         window.addEventListener("error", event => {
             const error = event.error;
-            console.error("Engine startup error: " + (error && error.value != null ? String(error.value) : event.message) + "\n" + (error && error.stack || ""));
+            console.error("Engine startup error: " + (error && error.value != null ? String(error.value) : event.message) + "
+" + (error && error.stack || ""));
         });
         window.addEventListener("unhandledrejection", event => {
             const error = event.reason;
-            console.error("Engine asset error: " + (error && error.value != null ? String(error.value) : String(error)) + "\n" + (error && error.stack || ""));
+            console.error("Engine asset error: " + (error && error.value != null ? String(error.value) : String(error)) + "
+" + (error && error.stack || ""));
         });
     </script>
 
@@ -393,7 +395,8 @@
         document.addEventListener('pointerdown', event => {
             if (event.pointerType === 'mouse' && event.button !== 0) return;
             const start = document.getElementById('start-screen');
-            // Tap-spark animation is start-screen decoration; skip it during gameplay to avoid per-frame mobile overhead.\n            if (!(start && start.contains(event.target))) return;
+            // Tap-spark animation is start-screen decoration; skip it during gameplay to avoid per-frame mobile overhead.
+            if (!(start && start.contains(event.target))) return;
             placeTapFeedback();
             if (heldApples.has(event.pointerId)) removeApple(heldApples.get(event.pointerId));
             while (visibleApples.size >= 24) removeApple(visibleApples.values().next().value);
@@ -609,7 +612,8 @@
         });
         window.addEventListener('blur', releaseAllVirtualKeys);
         document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllVirtualKeys(); });
-\n        function startKey(event) { if (event.key === "Enter") { event.preventDefault(); startGame(); } }
+
+        function startKey(event) { if (event.key === "Enter") { event.preventDefault(); startGame(); } }
         document.getElementById("start-game").addEventListener("click", startGame);
         window.addEventListener("keydown", startKey);
 	</script>
