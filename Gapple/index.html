@@ -137,6 +137,8 @@
             outline:0!important;
             transition:none!important;
             -webkit-tap-highlight-color:transparent;
+            transform:scale(.68)!important;
+            transform-origin:center center!important;
         }
         #touch-lanes.strum-buttons button:active,
         #touch-lanes.strum-buttons button.pressed {
@@ -192,7 +194,6 @@
             #start-screen button { min-height:48px;min-width:150px;border-radius:12px; }
             #touch-tools button,#touch-actions button { min-height:42px;padding:8px 12px;border-radius:12px; }
             #touch-controls #touch-pause { width:54px;height:54px;min-width:54px;min-height:54px; }
-            #touch-lanes.strum-buttons button { border-width:2px!important;border-radius:8px!important; }
         }
         @media (prefers-reduced-motion:reduce) {
             #touch-lanes.strum-buttons button { transition:none; }
@@ -577,11 +578,13 @@
                 button.addEventListener('pointerdown', event => {
                     if (button.disabled) return;
                     event.preventDefault();
+                    event.stopPropagation();
                     try { button.setPointerCapture(event.pointerId); } catch (_) {}
                     button.classList.add('pressed');
                     pressVirtualKey(event.pointerId, Number(button.dataset.key));
                 });
                 const release = event => {
+                    event.stopPropagation();
                     releaseVirtualKey(event.pointerId);
                     button.classList.remove('pressed');
                 };
